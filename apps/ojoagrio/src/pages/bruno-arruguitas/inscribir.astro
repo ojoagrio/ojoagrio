@@ -1,0 +1,476 @@
+---
+// Inscripción al «Equipo Arruguitas»: la comunidad manda la foto y el nombre de
+// su perrito para salir en la serie de TikTok de Bruno.
+// El envío va a la app de AgrioLinks (mismo dominio por el rewrite /agriolinks/*),
+// que guarda los datos en Postgres y la foto en un Blob privado. El panel de
+// revisión está en /agriolinks/admin/equipo.
+import '../../styles/bruno.css';
+
+const BASE = '/bruno-arruguitas';
+const API = '/agriolinks/api/equipo';
+const EMAIL = 'ojoagrio@gmail.com';
+
+const title = 'Inscribe a tu chatito al Equipo Arruguitas 🐾';
+const description =
+  '¿Quieres que tu perrito salga en el próximo video del Equipo Arruguitas de Bruno? Manda su foto y su nombre. Gratis y sin condiciones.';
+const ogImage = new URL(`${BASE}/og.jpg`, Astro.site).toString();
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#2b2420" />
+    <link rel="icon" type="image/jpeg" href={`${BASE}/cara.jpg`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="es_MX" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bungee&family=Baloo+2:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="b-main">
+      <a class="b-volver" href={BASE}>← Bruno Arruguitas</a>
+
+      <header class="intro">
+        <img class="cara" src={`${BASE}/cara.jpg`} alt="" width="96" height="96" />
+        <h1 class="display">¡Inscribe a tu chatito al Equipo Arruguitas!</h1>
+        <p>
+          Ya van <b>3 partes y 27 perritos</b>. Manda la foto de tu arruguita y a lo mejor sale en el próximo video de
+          Bruno. Pugs y de cualquier raza: los que no son pug entran como <b>arruguitas honorarios</b> 🏅
+        </p>
+        <p class="sin-condiciones">Gratis y sin condiciones: no tienes que seguir, dar like ni compartir nada.</p>
+      </header>
+
+      <form id="inscribir" class="b-card form" novalidate data-api={API}>
+        <!-- Honeypot: oculto para humanos. -->
+        <div class="hp" aria-hidden="true">
+          <label>No llenar <input type="text" name="sitio_web" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <div class="campo">
+          <label for="nombre">¿Cómo se llama tu arruguita? *</label>
+          <input id="nombre" name="nombre" type="text" maxlength="30" required autocomplete="off" placeholder="Ej. Canelo" />
+          <small class="ayuda"><span id="nombre-cuenta">0</span>/30</small>
+        </div>
+
+        <div class="campo">
+          <span class="label">Su mejor foto *</span>
+          <input
+            id="foto"
+            name="foto_original"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+            class="foto-input"
+          />
+          <label class="foto-drop" id="foto-drop" for="foto">
+            <img id="foto-preview" alt="Vista previa de la foto" hidden />
+            <span class="foto-vacia" id="foto-vacia">
+              <span class="foto-icono" aria-hidden="true">📸</span>
+              <b>Toca para elegir la foto</b>
+              <small>jpg, png, webp o heic · máx. 10 MB</small>
+            </span>
+          </label>
+          <p class="aviso-foto">👀 Que se vea bien su carita. Sin personas, sin placas ni direcciones.</p>
+          <p class="estado-foto" id="foto-estado" aria-live="polite"></p>
+        </div>
+
+        <div class="campo">
+          <label for="raza">Raza <span class="opc">(opcional)</span></label>
+          <input id="raza" name="raza" type="text" maxlength="40" autocomplete="off" placeholder="Pug, criollito, salchicha…" />
+        </div>
+
+        <div class="campo">
+          <label for="usuario">Tu usuario de TikTok <span class="opc">(opcional)</span></label>
+          <div class="arroba">
+            <span aria-hidden="true">@</span>
+            <input
+              id="usuario"
+              name="usuario"
+              type="text"
+              maxlength="25"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="tu.usuario"
+            />
+          </div>
+          <small class="ayuda">🔒 Nunca se publica. Solo es para contactarte y no repetir perritos.</small>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" name="consentimiento" value="si" id="consentimiento" />
+          <span>
+            Soy el dueño o tengo permiso, y acepto que la foto y el nombre de mi perrito salgan en videos de Bruno
+            Arruguitas en TikTok y otras redes. Mi @ no se publica. *
+          </span>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" name="avisar" value="si" id="avisar" />
+          <span>Avísenme cuando salga mi perrito</span>
+        </label>
+        <div class="campo" id="campo-email" hidden>
+          <label for="email">Tu correo</label>
+          <input id="email" name="email" type="email" maxlength="120" autocomplete="email" placeholder="tucorreo@ejemplo.com" />
+        </div>
+
+        <p class="error-form" id="error" role="alert" hidden></p>
+
+        <button class="b-btn" type="submit" id="enviar">🐾 Inscribir a mi chatito</button>
+      </form>
+
+      <section class="privacidad">
+        <h2>🔒 Aviso de privacidad</h2>
+        <ul>
+          <li>
+            <b>Qué guardamos:</b> el nombre, la raza y la foto de tu perrito; tu usuario de TikTok y tu correo solo si
+            los escribes. Para evitar spam también guardamos un identificador anónimo de tu navegador y tu IP cifrada.
+          </li>
+          <li>
+            <b>Para qué:</b> elegir y armar los videos del Equipo Arruguitas, no repetir perritos y, si lo pediste,
+            avisarte cuando salga el tuyo. Solo se publican la foto y el nombre del perrito.
+          </li>
+          <li>
+            <b>Las fotos son privadas:</b> solo el equipo de Bruno las ve hasta que salen en un video.
+          </li>
+          <li>
+            <b>¿Quieres que lo borremos?</b> Escríbenos a <a href={`mailto:${EMAIL}`}>{EMAIL}</a> con el nombre de tu
+            perrito y lo borramos, con todo y foto.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <script is:inline>
+      (function () {
+        var MAX_BYTES = 10 * 1024 * 1024;
+        var MAX_LADO = 1600;
+        var HEIC2ANY = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+
+        var form = document.getElementById('inscribir');
+        var inputFoto = document.getElementById('foto');
+        var preview = document.getElementById('foto-preview');
+        var vacia = document.getElementById('foto-vacia');
+        var estadoFoto = document.getElementById('foto-estado');
+        var errorBox = document.getElementById('error');
+        var enviar = document.getElementById('enviar');
+        var nombre = document.getElementById('nombre');
+        var cuenta = document.getElementById('nombre-cuenta');
+        var avisar = document.getElementById('avisar');
+        var campoEmail = document.getElementById('campo-email');
+
+        var fotoLista = null; // Blob JPEG ya comprimido
+        var procesando = false;
+
+        function dispositivo() {
+          var KEY = 'ba-equipo-dispositivo';
+          var id = null;
+          try { id = localStorage.getItem(KEY); } catch (e) {}
+          if (!id) {
+            id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+              : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+            try { localStorage.setItem(KEY, id); } catch (e) {}
+          }
+          return id;
+        }
+
+        function mostrarError(msg) {
+          errorBox.textContent = msg;
+          errorBox.hidden = !msg;
+          if (msg) errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        nombre.addEventListener('input', function () { cuenta.textContent = nombre.value.length; });
+
+        avisar.addEventListener('change', function () {
+          campoEmail.hidden = !avisar.checked;
+          if (avisar.checked) document.getElementById('email').focus();
+        });
+
+        function cargarScript(src) {
+          return new Promise(function (ok, mal) {
+            var s = document.createElement('script');
+            s.src = src; s.onload = ok; s.onerror = mal;
+            document.head.appendChild(s);
+          });
+        }
+
+        function decodificar(blob) {
+          if ('createImageBitmap' in window) {
+            return createImageBitmap(blob, { imageOrientation: 'from-image' }).catch(function () {
+              return decodificarConImg(blob);
+            });
+          }
+          return decodificarConImg(blob);
+        }
+
+        function decodificarConImg(blob) {
+          return new Promise(function (ok, mal) {
+            var url = URL.createObjectURL(blob);
+            var img = new Image();
+            img.onload = function () { ok(img); };
+            img.onerror = function () { URL.revokeObjectURL(url); mal(new Error('no-decodifica')); };
+            img.src = url;
+          });
+        }
+
+        function esHeic(file) {
+          return /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
+        }
+
+        function comprimir(fuente) {
+          var w = fuente.width, h = fuente.height;
+          var escala = Math.min(1, MAX_LADO / Math.max(w, h));
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.round(w * escala);
+          canvas.height = Math.round(h * escala);
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(fuente, 0, 0, canvas.width, canvas.height);
+          return new Promise(function (ok, mal) {
+            canvas.toBlob(function (b) { b ? ok(b) : mal(new Error('no-comprime')); }, 'image/jpeg', 0.85);
+          });
+        }
+
+        inputFoto.addEventListener('change', function () {
+          var file = inputFoto.files && inputFoto.files[0];
+          fotoLista = null;
+          mostrarError('');
+          if (!file) return;
+
+          var tipoOk = /^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
+          if (!tipoOk) { estadoFoto.textContent = '❌ Ese archivo no es una foto (jpg, png, webp o heic).'; return; }
+          if (file.size > MAX_BYTES) { estadoFoto.textContent = '❌ La foto pesa más de 10 MB. Prueba con otra.'; return; }
+
+          procesando = true;
+          estadoFoto.textContent = '⏳ Preparando la foto…';
+
+          decodificar(file)
+            .catch(function () {
+              if (!esHeic(file)) throw new Error('no-decodifica');
+              estadoFoto.textContent = '⏳ Convirtiendo foto de iPhone…';
+              return (window.heic2any ? Promise.resolve() : cargarScript(HEIC2ANY))
+                .then(function () { return window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 }); })
+                .then(function (r) { return decodificar(Array.isArray(r) ? r[0] : r); });
+            })
+            .then(comprimir)
+            .then(function (blob) {
+              fotoLista = blob;
+              if (preview.src) URL.revokeObjectURL(preview.src);
+              preview.src = URL.createObjectURL(blob);
+              preview.hidden = false;
+              vacia.hidden = true;
+              estadoFoto.textContent = '✅ ¡Qué guapo! Toca la foto si quieres cambiarla.';
+            })
+            .catch(function () {
+              estadoFoto.textContent = '❌ No pudimos abrir esa foto. Prueba con otra o haz una captura de pantalla.';
+            })
+            .then(function () { procesando = false; });
+        });
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          mostrarError('');
+
+          if (procesando) return mostrarError('Espera tantito, todavía estamos preparando la foto.');
+          if (!nombre.value.trim()) { nombre.focus(); return mostrarError('¿Cómo se llama tu arruguita?'); }
+          if (!fotoLista) return mostrarError('Falta la foto de tu perrito 📸');
+          var usuario = form.usuario.value.trim().replace(/^@+/, '');
+          if (usuario && !/^[A-Za-z0-9._]{2,24}$/.test(usuario)) {
+            form.usuario.focus();
+            return mostrarError('Ese usuario de TikTok no se ve bien. Solo letras, números, punto y guion bajo.');
+          }
+          if (!form.consentimiento.checked) return mostrarError('Necesitamos tu permiso para que tu perrito salga en los videos.');
+          if (avisar.checked && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.value.trim())) {
+            form.email.focus();
+            return mostrarError('Revisa tu correo para poder avisarte.');
+          }
+
+          var datos = new FormData();
+          datos.append('sitio_web', form.sitio_web.value);
+          datos.append('nombre', nombre.value.trim());
+          datos.append('raza', form.raza.value.trim());
+          datos.append('usuario', usuario);
+          datos.append('consentimiento', 'si');
+          if (avisar.checked) {
+            datos.append('avisar', 'si');
+            datos.append('email', form.email.value.trim());
+          }
+          datos.append('dispositivo', dispositivo());
+          datos.append('foto', fotoLista, 'perrito.jpg');
+
+          enviar.disabled = true;
+          enviar.textContent = '⏳ Enviando…';
+
+          fetch(form.dataset.api, { method: 'POST', body: datos })
+            .then(function (r) {
+              return r.json().catch(function () { return { ok: false }; });
+            })
+            .then(function (res) {
+              if (res && res.ok) {
+                window.location.href = '/bruno-arruguitas/inscrito';
+                return;
+              }
+              mostrarError((res && res.error) || 'Algo falló. Intenta de nuevo en un ratito 🐾');
+              enviar.disabled = false;
+              enviar.textContent = '🐾 Inscribir a mi chatito';
+            })
+            .catch(function () {
+              mostrarError('No hay conexión. Revisa tu internet e intenta de nuevo.');
+              enviar.disabled = false;
+              enviar.textContent = '🐾 Inscribir a mi chatito';
+            });
+        });
+      })();
+    </script>
+  </body>
+</html>
+
+<style>
+  .intro { text-align: center; margin: 14px 0 20px; }
+
+  .cara {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--mascara);
+    box-shadow: 0 4px 0 var(--mascara);
+  }
+
+  h1 {
+    font-size: clamp(1.45rem, 7vw, 1.9rem);
+    line-height: 1.1;
+    margin: 12px 0 10px;
+  }
+
+  .intro p { margin: 0 0 8px; }
+
+  .sin-condiciones {
+    display: inline-block;
+    padding: 4px 12px;
+    background: var(--crema);
+    border: 2px dashed var(--mascara);
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .form { padding: 18px; display: grid; gap: 16px; }
+
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .campo { display: grid; gap: 5px; }
+
+  .campo label, .label { font-weight: 800; }
+
+  .opc { font-weight: 600; color: #7a6b60; }
+
+  .campo input[type='text'],
+  .campo input[type='email'] {
+    width: 100%;
+    padding: 11px 12px;
+    font: 600 1rem 'Baloo 2', sans-serif;
+    color: var(--mascara);
+    background: #fff;
+    border: 2px solid var(--mascara);
+    border-radius: 12px;
+  }
+
+  .campo input:focus { outline: 3px solid var(--rosa); outline-offset: 1px; }
+
+  .ayuda { color: #6d6058; font-size: 0.85rem; }
+
+  .arroba { display: flex; align-items: center; }
+
+  .arroba span {
+    padding: 11px 10px 11px 12px;
+    background: var(--arena);
+    border: 2px solid var(--mascara);
+    border-right: 0;
+    border-radius: 12px 0 0 12px;
+    font-weight: 800;
+  }
+
+  .arroba input { border-radius: 0 12px 12px 0 !important; }
+
+  .foto-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+  .foto-drop {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    background: #fff;
+    border: 3px dashed var(--mascara);
+    border-radius: 18px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .foto-drop:hover { border-style: solid; }
+
+  .foto-input:focus-visible + .foto-drop { outline: 3px solid var(--rosa); outline-offset: 2px; }
+
+  .foto-drop img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .foto-vacia { display: grid; gap: 2px; text-align: center; padding: 16px; }
+
+  .foto-icono { font-size: 2.6rem; }
+
+  .foto-vacia small { color: #6d6058; }
+
+  .aviso-foto {
+    margin: 4px 0 0;
+    padding: 8px 12px;
+    background: var(--arena);
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .estado-foto { margin: 0; font-size: 0.92rem; font-weight: 700; min-height: 1.2em; }
+
+  .check {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 10px;
+    align-items: start;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--mascara); }
+
+  .error-form {
+    margin: 0;
+    padding: 10px 14px;
+    background: #fde3e1;
+    color: var(--error);
+    border: 2px solid var(--error);
+    border-radius: 12px;
+    font-weight: 700;
+  }
+
+  .privacidad { margin-top: 28px; font-size: 0.9rem; }
+
+  .privacidad h2 { font-size: 1.05rem; margin: 0 0 6px; }
+
+  .privacidad ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+
+  .privacidad a { color: inherit; font-weight: 700; }
+</style>

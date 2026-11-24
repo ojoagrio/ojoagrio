@@ -69,6 +69,31 @@ export const artists = pgTable('artists', {
 export type Artist = typeof artists.$inferSelect;
 export type NewArtist = typeof artists.$inferInsert;
 
+// «Equipo Arruguitas»: perritos que la comunidad inscribe desde
+// ojoagrio.com/bruno-arruguitas/inscribir para salir en la serie de TikTok de
+// Bruno. La foto vive en un store PRIVADO de Vercel Blob (fotoPath = pathname),
+// y solo el admin la ve vía /api/admin/equipo/foto/[id].
+export const equipoRegistros = pgTable('equipo_registros', {
+  id: text('id').primaryKey(),
+  nombrePerrito: text('nombre_perrito').notNull(),
+  raza: text('raza'),
+  // Sin @, en minúsculas. Solo para contactar y detectar repetidos — nunca se publica.
+  usuarioTiktok: text('usuario_tiktok'),
+  // Solo si marcaron «Avísenme cuando salga mi perrito».
+  email: text('email'),
+  fotoPath: text('foto_path').notNull(),
+  // 'pendiente' | 'aprobado' | 'rechazado' | 'salio'
+  estado: text('estado').notNull().default('pendiente'),
+  // Número de parte del video en que salió (solo con estado 'salio').
+  parte: integer('parte'),
+  // Anti-spam: identificador aleatorio guardado en el navegador + IP hasheada.
+  deviceId: text('device_id').notNull(),
+  ipHash: text('ip_hash').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type EquipoRegistro = typeof equipoRegistros.$inferSelect;
+
 // Per-day counters (America/Mexico_City days) behind the admin trend charts.
 // artists.viewCount / buyClickCount stay as the all-time totals; this table
 // only exists to answer "how did it move". One row per artist per day.

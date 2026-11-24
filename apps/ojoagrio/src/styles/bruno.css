@@ -1,0 +1,91 @@
+/* Estilos de las subpáginas de Bruno Arruguitas (inscribir, inscrito).
+   Mismo look que /bruno-arruguitas: arena, máscara negra y suéter a cuadros. */
+:root {
+  --arena: #e9c999;
+  --arena-claro: #f6e6cc;
+  --crema: #fff8ee;
+  --mascara: #2b2420;
+  --gris: #7d7f86;
+  --gris-claro: #b9bbc1;
+  --rosa: #ff7a9a;
+  --verde: #1f9d55;
+  --error: #c0362c;
+  --sombra: 0 4px 0 var(--mascara);
+}
+
+* { box-sizing: border-box; }
+
+/* Que `hidden` gane aunque un componente declare display:grid/block. */
+[hidden] { display: none !important; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  background-color: var(--arena-claro);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(125, 127, 134, 0.13) 0 14px, transparent 14px 44px),
+    repeating-linear-gradient(90deg, rgba(125, 127, 134, 0.13) 0 14px, transparent 14px 44px),
+    repeating-linear-gradient(0deg, rgba(43, 36, 32, 0.06) 0 2px, transparent 2px 22px),
+    repeating-linear-gradient(90deg, rgba(43, 36, 32, 0.06) 0 2px, transparent 2px 22px);
+  background-attachment: fixed;
+  color: var(--mascara);
+  font-family: 'Baloo 2', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+.b-main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+.display {
+  font-family: 'Bungee', 'Baloo 2', sans-serif;
+  font-weight: 400;
+}
+
+.b-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mascara);
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.b-card {
+  background: var(--crema);
+  border: 3px solid var(--mascara);
+  border-radius: 20px;
+  box-shadow: var(--sombra);
+}
+
+.b-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 18px;
+  background: var(--rosa);
+  color: #fff;
+  text-decoration: none;
+  font: 800 1.15rem 'Baloo 2', sans-serif;
+  border: 3px solid var(--mascara);
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.b-btn:hover, .b-btn:focus-visible { transform: translateY(-2px); }
+
+.b-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--mascara); }
+
+.b-btn:disabled { opacity: 0.7; cursor: progress; transform: none; }
+
+.b-btn-claro { background: var(--crema); color: var(--mascara); }

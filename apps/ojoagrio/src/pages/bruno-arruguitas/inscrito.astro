@@ -1,0 +1,70 @@
+---
+// Página de gracias tras inscribir a un perrito al Equipo Arruguitas.
+import '../../styles/bruno.css';
+
+const BASE = '/bruno-arruguitas';
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>¡Listo! Tu chatito ya está en la lista 🐾</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#2b2420" />
+    <link rel="icon" type="image/jpeg" href={`${BASE}/cara.jpg`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bungee&family=Baloo+2:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="b-main">
+      <div class="b-card gracias">
+        <div class="patitas" aria-hidden="true">🐾 🐾 🐾</div>
+        <img class="cara" src={`${BASE}/cara.jpg`} alt="Bruno Arruguitas" width="140" height="140" />
+        <h1 class="display">¡Listo!</h1>
+        <p class="msg">
+          Tu chatito ya está en la lista. Si sale, lo verás en el próximo <b>Equipo Arruguitas</b> 🐾
+        </p>
+        <a class="b-btn" href={BASE}>Volver con Bruno</a>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style>
+  .gracias {
+    margin-top: 10vh;
+    padding: 28px 20px;
+    text-align: center;
+  }
+
+  .patitas { font-size: 1.4rem; letter-spacing: 0.3em; }
+
+  .cara {
+    width: 140px;
+    height: 140px;
+    margin: 10px auto 0;
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 5px solid var(--mascara);
+    box-shadow: 0 5px 0 var(--mascara);
+    animation: boing 2.4s ease-in-out infinite;
+  }
+
+  @keyframes boing {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-6px) rotate(-4deg); }
+  }
+
+  h1 { font-size: 2.4rem; margin: 18px 0 6px; }
+
+  .msg { font-size: 1.15rem; margin: 0 0 22px; }
+
+  @media (prefers-reduced-motion: reduce) { .cara { animation: none; } }
+</style>
