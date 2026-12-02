@@ -6,6 +6,7 @@
 
 const TIKTOK = 'https://www.tiktok.com/@bruno.arruguitas';
 const EMAIL = 'ojoagrio@gmail.com';
+const SPOTIFY_PLAYLIST = '0vLw7e6IJfO6LpGOw8ctwh'; // «Arruguitas Flow»
 const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent('Colaboración con Bruno Arruguitas 🐾')}`;
 
 // Pedidos de saludos: el formulario arma el mensaje y abre WhatsApp con él.
@@ -147,6 +148,25 @@ const consejos = [
         </button>
         <audio id="jingle" src={`${BASE}/jingle.mp3`} preload="none"></audio>
       </header>
+
+      <!-- PLAYLIST -->
+      <section class="playlist">
+        <h2 class="display">🎧 Arruguitas Flow</h2>
+        <p class="sub">La lista de Spotify de Bruno, pa' pasear con flow.</p>
+        <div class="card playlist-card">
+          <iframe
+            src={`https://open.spotify.com/embed/playlist/${SPOTIFY_PLAYLIST}?utm_source=generator&theme=0`}
+            width="100%"
+            height="352"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            title="Arruguitas Flow en Spotify"
+          ></iframe>
+        </div>
+        <a class="spotify-link" href={`https://open.spotify.com/playlist/${SPOTIFY_PLAYLIST}`} target="_blank" rel="noopener noreferrer">
+          Abrir en Spotify →
+        </a>
+      </section>
 
       <!-- META -->
       <section class="card meta">
@@ -603,6 +623,28 @@ const consejos = [
   .jingle.playing .eq i:nth-child(4) { animation-delay: 0.36s; }
 
   @keyframes eq { from { height: 4px; } to { height: 18px; } }
+
+  /* PLAYLIST */
+  .playlist-card {
+    padding: 6px;
+    overflow: hidden;
+    background: #121212;
+  }
+
+  .playlist-card iframe {
+    display: block;
+    border: 0;
+    border-radius: 14px;
+  }
+
+  .spotify-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--mascara);
+    font-weight: 800;
+    text-decoration: none;
+    border-bottom: 3px solid #1db954;
+  }
 
   /* META */
   .meta { padding: 18px 18px 14px; }
